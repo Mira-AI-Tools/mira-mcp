@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Mira-AI-Tools/mira",
+  "title": "Mira — watch video links",
+  "description": "Watch TikTok, Instagram Reels, YouTube and X videos: transcript, on-screen text, extract, download.",
+  "version": "1.0.0",
+  "websiteUrl": "https://mira-ai-skill.pro",
+  "repository": {
+    "url": "https://github.com/Mira-AI-Tools/mira-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mira-ai-skill.pro/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Your Mira API key as \"Bearer mira_sk_…\", from the setup email after subscribing at mira-ai-skill.pro",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
