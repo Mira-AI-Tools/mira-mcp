@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Mira-AI-Tools/mira",
-  "title": "Mira — watch video links",
-  "description": "Watch TikTok, Instagram Reels, YouTube and X videos: transcript, on-screen text, extract, download.",
-  "version": "1.0.0",
+  "title": "Video Transcript MCP for TikTok, Instagram Reels & YouTube — Mira",
+  "description": "Transcribe TikTok, Instagram Reels & YouTube videos: transcript, on-screen text, extract, download.",
+  "version": "1.0.1",
   "websiteUrl": "https://mira-ai-skill.pro",
   "repository": {
     "url": "https://github.com/Mira-AI-Tools/mira-mcp",

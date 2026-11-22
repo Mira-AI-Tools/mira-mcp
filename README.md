@@ -2,7 +2,7 @@
   <img src="assets/mira-icon.png" width="72" alt="Mira">
 </p>
 
-<h1 align="center">Mira MCP — video transcript and extract server for TikTok, Instagram Reels and YouTube</h1>
+<h1 align="center">Video Transcript MCP Server for TikTok, Instagram Reels &amp; YouTube — Mira</h1>
 
 <p align="center">
   A remote <b>MCP server</b> that lets <b>Claude</b>, <b>ChatGPT</b>, <b>Cursor</b>, <b>VS Code</b> and any MCP client watch video links from<br>
