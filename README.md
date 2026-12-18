@@ -4,6 +4,8 @@
 
 <h1 align="center">Video Transcript MCP Server for TikTok, Instagram Reels &amp; YouTube — Mira</h1>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-mira-ai-tools-mira-mcp-4c8f5490/badge.svg)](https://www.tensorblock.co/mcp/servers/github-mira-ai-tools-mira-mcp-4c8f5490)
+
 <p align="center">
   A remote <b>MCP server</b> that lets <b>Claude</b>, <b>ChatGPT</b>, <b>Cursor</b>, <b>VS Code</b> and any MCP client watch video links from<br>
   <b>TikTok, Instagram, YouTube, Pinterest, X (Twitter) and Facebook</b>: voiceover transcript, on-screen text, caption,<br>
