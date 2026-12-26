@@ -174,6 +174,22 @@ All tools are read-only: they never change anything on your machine or in your a
 
 Short videos are ready in seconds; long ones take a few minutes and the assistant picks the result up with `get_result`.
 
+## How to test a video transcript MCP server before sending a link
+
+In a new Claude or ChatGPT conversation with Mira enabled, try this first:
+
+> Use Mira to check my access. Tell me whether I can analyze a video now. Wait for my link.
+
+Look for a `get_account` result showing your plan and remaining usage. If the tool is missing or asks you to connect, [check your Mira MCP connection](https://mira-ai-skill.pro/docs/mcp/?source=gh&utm_campaign=mcp-setup). Keep your personal connector URL in the client settings.
+
+Once you have access, paste a short public YouTube link with speech and ask:
+
+> Use Mira to transcribe this public video. If processing is pending, check the existing job.
+
+- **Ready:** Compare one sentence from the `parse_video` transcript with the audio.
+- **Pending:** Ask for `get_result` with the same `job_id`. No need to submit the video again.
+- **Source unavailable:** A private or deleted video can fail even with a working connection. Try a public clip you can open while signed out.
+
 ## What you can ask
 
 > *"What's the recipe in this Reel? Turn it into a shopping list."*
