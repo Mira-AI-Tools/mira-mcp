@@ -195,6 +195,15 @@ Once you have access, paste a short public YouTube link with speech and ask:
 - [TikTok transcript to Google Sheets with n8n](examples/tiktok-transcript-n8n/) — download a workflow that prepares a Telegram draft for review. Try the offline example first, without a key or a spreadsheet.
 - [YouTube transcript to practice questions with Dify](examples/youtube-transcript-dify/) — import the study app and test an answer, a missing detail and an exact quote with a two-sentence lesson.
 
+## Video transcript templates for creators and students
+
+| Start with | What you can download |
+| --- | --- |
+| [Instagram Reel to ComfyUI lighting prompt](examples/instagram-reels-comfyui/) | A seven-node workflow and two prompts to compare lighting directions |
+| [TikTok transcripts in Notion](examples/tiktok-transcript-notion/) | A recipe library CSV and a prompt for unresolved quantities |
+| [YouTube transcript to Anki flashcards](examples/youtube-transcript-anki/) | Six importable cards with evidence and the original practice text |
+| [Competitor Reels analysis in Google Sheets](examples/reels-competitor-analysis/) | A spreadsheet and a prompt for separating a hook, offer and conditions |
+
 ## What you can ask
 
 > *"What's the recipe in this Reel? Turn it into a shopping list."*

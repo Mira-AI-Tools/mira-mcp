@@ -1,0 +1,25 @@
+Lighting test for a new product photograph
+
+Sample Reel
+Speech, paraphrased — Move the lamp to the side.
+On-screen text — 45° · warm light
+Caption — A one-light desk setup
+Unknown — Which side, lamp distance, colour temperature, exposure and source model.
+
+Creative choices
+Use a ceramic cup on a walnut desk. Choose camera left for the first test.
+Keep the checkpoint, 512 × 640 frame, sampler, steps and seed unchanged.
+
+A. Side lighting
+A matte ceramic cup on a walnut desk, close-up product photograph, warm side light at 45 degrees from camera left, soft shadow to the right, plain background
+
+B. Frontal lighting
+A matte ceramic cup on a walnut desk, close-up product photograph, warm frontal light from behind the camera, soft shadow behind the cup, plain background
+
+Review
+Which side of the handle is brightest?
+Which way does the shadow fall?
+Did the camera angle or the shape of the cup also change?
+
+Reusable prompt
+From this public Reel, separate spoken directions, visible text and the post caption. Quote only words you can verify. Leave missing angles and units unknown. Propose two prompts for a new photograph of my own subject. Vary only the light direction and identify all creative choices.

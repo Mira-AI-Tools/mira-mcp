@@ -1,0 +1,9 @@
+#separator:Tab
+#html:false
+#tags column:3
+In the product photo exercise, what supports the camera?	A tripod. [L1] Put the camera on a tripod before taking the shot.	mira_demo::camera
+Why does the photographer use a timer in this exercise?	To avoid touching the camera. [L2] Use the timer to avoid touching the camera.	mira_demo::camera
+Which side of the cup is the lamp on in this setup?	The left. [L3] Place the lamp to the left of the cup.	mira_demo::lighting
+What redirects light onto the handle in this exercise?	A white card on the right. [L4] Put a white card on the right to bounce light back onto the handle.	mira_demo::lighting
+What camera setting stays fixed for the two frames?	Exposure. [L5] Lock the exposure before comparing the two frames.	mira_demo::comparison
+What moves between the two frames of the cup?	Only the white card. [L6] Move only the white card for the second frame.	mira_demo::comparison
