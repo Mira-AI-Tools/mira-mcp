@@ -190,6 +190,11 @@ Once you have access, paste a short public YouTube link with speech and ask:
 - **Pending:** Ask for `get_result` with the same `job_id`. No need to submit the video again.
 - **Source unavailable:** A private or deleted video can fail even with a working connection. Try a public clip you can open while signed out.
 
+## Video transcript workflows for n8n and Dify
+
+- [TikTok transcript to Google Sheets with n8n](examples/tiktok-transcript-n8n/) — download a workflow that prepares a Telegram draft for review. Try the offline example first, without a key or a spreadsheet.
+- [YouTube transcript to practice questions with Dify](examples/youtube-transcript-dify/) — import the study app and test an answer, a missing detail and an exact quote with a two-sentence lesson.
+
 ## What you can ask
 
 > *"What's the recipe in this Reel? Turn it into a shopping list."*

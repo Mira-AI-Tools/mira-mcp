@@ -1,0 +1,267 @@
+{
+  "name": "TikTok transcript to a review row - offline n8n example",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f340ea97-1373-4f0e-942e-2e22b4a748ce",
+      "name": "Start manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "name": "Sample clip and reviewer",
+      "id": "7dd90bbe-b187-4419-9e6f-6902d01b1506",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Fictional URL used only as a key. This workflow never opens it.\nreturn [{json:{video_url:'https://www.tiktok.com/@demo/video/7654321098765432100?demo=1',reviewer:'Editor',already_reviewed:false}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const row = $input.first().json;\nconst input = String(row.video_url || '').trim();\nconst m = input.match(/^https:\\/\\/(?:www\\.|m\\.)?tiktok\\.com\\/(@[A-Za-z0-9._]{1,32})\\/video\\/(\\d{10,22})\\/?(?:[?#][^\\s]*)?$/i);\nif (!m) throw new Error('Use a full public TikTok video URL. Open shortened links first, then copy the full URL.');\nconst reviewer = String(row.reviewer || '').trim();\nif (!/^[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]{0,59}$/u.test(reviewer)) throw new Error('Use a reviewer name or initials.');\nreturn [{json: {source: 'https://www.tiktok.com/' + m[1].toLowerCase() + '/video/' + m[2], reviewer}}];"
+      },
+      "id": "58bf4da5-43d2-4bfb-bb3f-e866a1f10abf",
+      "name": "Normalize TikTok URL",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        180
+      ]
+    },
+    {
+      "name": "Simulate a sheet lookup",
+      "id": "2c1a847e-1d7f-4f7f-83fc-6c7a910863ed",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const clip = $input.first().json;\nconst seen = $('Sample clip and reviewer').first().json.already_reviewed;\nreturn [{json: seen ? {source:clip.source,status:'approved'} : {}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const clip = $('Normalize TikTok URL').first().json;\nconst rows = $input.all().map(i => i.json);\nif (rows.some(r => String(r.source || '').trim() === clip.source)) return [];\nif (rows.some(r => Object.keys(r).length > 0)) throw new Error('Check the sheet and the source column filter before continuing.');\nreturn [{json:clip}];"
+      },
+      "id": "f1d5c360-55a6-4caa-9392-68cf14b7248b",
+      "name": "Skip existing rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        180
+      ]
+    },
+    {
+      "name": "Simulate a Mira response",
+      "id": "32cb3d21-3a18-4ba2-8f7d-4ba6e99f1a1b",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const source = $input.first().json.source;\nconst text = ['# Sample oats video', 'Source: ' + source, '## Voiceover transcript', 'Toast the oats. Pour in the milk.', '## On-screen text', '1 cup milk', '## Caption', 'Five-minute breakfast'].join('\\n\\n');\nreturn [{json:{content:[{type:'text',text}]}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const payload = $input.first().json;\nif (payload.isError) throw new Error('Mira could not read this source. Check access and the public link.');\nconst body = (Array.isArray(payload.content) ? payload.content : []).filter(v => v.type === 'text' && typeof v.text === 'string').map(v => v.text).join('\\n').trim().replace(/\\r/g,'');\nconst job = body.match(/^Still watching the video \\(job_id: ([\\w-]{1,100})\\)\\./);\nif (job) {\n  if ($runIndex >= 3) throw new Error('Still processing. Resume with get_result and the existing job_id from the previous node.');\n  return [{json:{state:'pending',job_id:job[1]}}];\n}\nconst clip = $('Normalize TikTok URL').first().json;\nif (!body.startsWith('# ') || !body.split('\\n').includes('Source: ' + clip.source)) throw new Error('No matching extract. Check the source, Mira access and available analyses.');\nconst sections = body.split(/^## /m).slice(1);\nconst field = key => (sections.find(s => s.startsWith(key + '\\n')) || '').slice(key.length).trim();\nconst speech = field('Voiceover transcript');\nif (!speech || speech.includes('[transcript truncated]')) throw new Error('A complete voiceover transcript is required. Review this video manually.');\nif (speech.length > 9000) throw new Error('Choose a shorter clip for this workflow.');\nreturn [{json:{...clip,state:'ready',speech,overlay:field('On-screen text').slice(0,1200),caption:field('Caption').slice(0,900)}}];"
+      },
+      "id": "35733cd6-db6d-46d5-b208-4fb8a25e6821",
+      "name": "Read Mira response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const data = $input.first().json;\nif (data.state !== 'ready') throw new Error('Missing transcript.');\nreturn [{json:data}];"
+      },
+      "id": "bfb963e3-4396-47c3-bda4-fb55b2e095d1",
+      "name": "Prepare writing input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        180
+      ]
+    },
+    {
+      "name": "Example draft without a model",
+      "id": "b404c616-333d-440d-a1bb-9099663955c4",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// A fixed example of model output. No public links, tools or model calls.\nconst reply = {draft:'Toast the oats, then pour in the milk. The video overlay shows one cup.',fact_to_check:'Does the one-cup label refer to milk or oats?'};\nreturn [{json:{text:JSON.stringify(reply)}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const clip = $('Prepare writing input').first().json;\nconst answer = String($input.first().json.text || '').trim().replace(/^```(?:json)?\\s*/i,'').replace(/\\s*```$/,'');\nlet parsed;\ntry { parsed = JSON.parse(answer); } catch { throw new Error('Expected JSON for review. No row written.'); }\nfunction safe(value, limit){\n  if (typeof value !== 'string' || !value.trim() || value.length>limit) throw new Error('Review the model output before writing a row.');\n  const s = value.trim().replace(/[\\u0000-\\u001f\\u007f]/g,' ');\n  if (/^[=+@-]/.test(s) || /https?:\\/\\/|www\\./i.test(s)) throw new Error('Unexpected formula or link in draft. No row written.');\n  return s;\n}\nconst opening = safe(clip.speech.split(/\\n|(?<=[.!?])\\s/)[0].slice(0,240),240);\nreturn [{json:{source:clip.source,opening_line:opening,draft:safe(parsed.draft,750),fact_to_check:safe(parsed.fact_to_check,300),reviewer:clip.reviewer,status:'draft'}}];"
+      },
+      "id": "e7198e3f-910e-4269-bb8f-e7079ae78263",
+      "name": "Check the draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        180
+      ]
+    },
+    {
+      "name": "How to try this demo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "fb904310-3b86-41d0-8448-37d01145973a",
+      "position": [
+        0,
+        -95
+      ],
+      "parameters": {
+        "width": 1170,
+        "height": 224,
+        "color": 4,
+        "content": "## Try a TikTok review queue without credentials\n\n1. Execute the workflow. Open **Check the draft** to see a six-column row.\n2. In **Sample clip and reviewer**, change `already_reviewed:false` to `already_reviewed:true` and run the entire workflow again.\n3. **Skip existing rows** now stops the run before the example draft.\n\nThe clip, sheet lookup and model output are fictional. No video, external service, real sheet or Telegram account is accessed."
+      }
+    }
+  ],
+  "connections": {
+    "Start manually": {
+      "main": [
+        [
+          {
+            "node": "Sample clip and reviewer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample clip and reviewer": {
+      "main": [
+        [
+          {
+            "node": "Normalize TikTok URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize TikTok URL": {
+      "main": [
+        [
+          {
+            "node": "Simulate a sheet lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simulate a sheet lookup": {
+      "main": [
+        [
+          {
+            "node": "Skip existing rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip existing rows": {
+      "main": [
+        [
+          {
+            "node": "Simulate a Mira response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simulate a Mira response": {
+      "main": [
+        [
+          {
+            "node": "Read Mira response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Mira response": {
+      "main": [
+        [
+          {
+            "node": "Prepare writing input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare writing input": {
+      "main": [
+        [
+          {
+            "node": "Example draft without a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Example draft without a model": {
+      "main": [
+        [
+          {
+            "node": "Check the draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "active": false
+}
